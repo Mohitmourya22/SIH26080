@@ -174,6 +174,29 @@ streamlit run app.py
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`.
 
+## Keep the Streamlit App Awake
+
+Streamlit exposes a built-in health endpoint at `/_stcore/health`; no custom route or background thread is needed. Replace the example with your deployed app's base URL (do not include a path):
+
+```bash
+APP_URL="https://your-app-name.streamlit.app"
+curl --fail --silent --show-error --output /dev/null \
+  --write-out 'HTTP %{http_code}\n' \
+  "${APP_URL%/}/_stcore/health"
+```
+
+A healthy response prints `HTTP 200`. The same URL can be used as the target in an uptime monitor.
+
+The workflow at `.github/workflows/keep-alive.yml` requests that endpoint on a `*/14 * * * *` schedule and also supports manual runs. To configure it:
+
+1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name the secret `STREAMLIT_APP_URL` and set its value to the app's base URL, for example `https://your-app-name.streamlit.app`.
+3. After the workflow is on the default branch, open **Actions → Streamlit keep-alive**. Select **Run workflow** to test it; scheduled and manual run results appear there. A successful check reports HTTP 200.
+
+GitHub's scheduled workflows are best-effort and may be delayed during high load. `*/14` runs at minute 0, 14, 28, 42, and 56 of each hour, so the gap across the hour boundary is 4 minutes; it is not a guaranteed wall-clock 14-minute timer.
+
+**Alternative:** create a free HTTP(s) monitor in a service such as UptimeRobot and monitor `https://your-app-name.streamlit.app/_stcore/health`. Free-plan intervals and limits can change, so check the provider's current offering. Review your hosting platform's terms before using periodic requests to prevent sleeping; some platforms prohibit keep-alive traffic or still sleep regardless. A ping may trigger a cold start, and neither GitHub Actions nor an uptime monitor guarantees the app stays warm or avoids startup delay.
+
 ## Inspect Saved Models
 
 After generating the models, run:
