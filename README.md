@@ -59,7 +59,7 @@ The clustering pipeline uses standardized weather variables and maps three clust
 |---|---|---|
 | Weather dataset | Open-Meteo archive API | Daily meteorological observations for 10 districts |
 | Regime detection | K-Means (3 clusters) | Classify weather conditions as Break, Active, or Depression |
-| Rainfall correction | XGBRegressor | Reduce bias in raw NWP rainfall forecasts |
+| Rainfall correction | XGBoost Regressor | Reduce bias in raw NWP rainfall forecasts |
 | Heavy-rain risk | Balanced Random Forest | Predict probability of rainfall >= 64.5 mm |
 | Alerting | Probability thresholds | Green: low, Yellow: >=30%, Red: >=60% |
 | Dashboard | Streamlit + Plotly | Interactive forecast controls and Maharashtra map |
@@ -67,7 +67,7 @@ The clustering pipeline uses standardized weather variables and maps three clust
 ## Heavy-Rain Alerts
 
 - **Green:** no immediate severe rainfall threat
-- **Yellow:** moderate chance of intense localized rainfall
+- **Yellow:** moderate chance of intense localized showers
 - **Red:** extreme heavy-rainfall probability likely with flood or waterlogging risk
 
 > Alerts are prototype decision-support outputs and must not replace official IMD or MoES forecasts and advisories.
@@ -80,10 +80,10 @@ The repository includes `weather_data.csv` with **6,100 daily records** across *
 |---|---:|---:|
 | Mumbai | 19.0760 | 72.8777 |
 | Thane | 19.2183 | 72.9781 |
-| Ratnagiri | 16.9902 | 73.3123 |
+| Ratnagiri | 16.9902 | 73.3120 |
 | Sindhudurg | 16.1264 | 73.6934 |
 | Pune | 18.5204 | 73.8567 |
-| Satara | 17.6805 | 74.0185 |
+| Satara | 17.6805 | 74.0183 |
 | Kolhapur | 16.7050 | 74.2433 |
 | Chhatrapati Sambhajinagar | 19.8762 | 75.3433 |
 | Nanded | 19.1383 | 77.3210 |
@@ -95,7 +95,6 @@ Key dataset fields include temperature, humidity, dew point, pressure, wind, clo
 
 ```text
 Mohitmourya22-SIH26080/
-├── .github/workflows/keep-alive.yml # Scheduled Streamlit health check
 ├── app.py                 # Streamlit dashboard
 ├── fetch.py               # Weather data collection and preprocessing
 ├── train2.py              # Regime clustering and model training
@@ -122,7 +121,7 @@ Mohitmourya22-SIH26080/
 
 ```bash
 git clone https://github.com/Mohitmourya22/Mohitmourya22-SIH26080.git
-cd Mohitmourya22-SIH26080
+cd Mohitmourya22/Mohitmourya22-SIH26080
 ```
 
 The repository folder name may differ if you use an existing clone. Replace `Mohitmourya22/Mohitmourya22-SIH26080` with the path you cloned.
@@ -229,6 +228,7 @@ Reported verification includes:
 ## Tech Stack
 
 - Python
+- Streamlit
 - pandas and NumPy
 - scikit-learn
 - XGBoost
