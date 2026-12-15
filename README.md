@@ -125,7 +125,7 @@ git clone https://github.com/Mohitmourya22/Mohitmourya22-SIH26080.git
 cd Mohitmourya22-SIH26080
 ```
 
-The repository folder name may differ if you use an existing clone. Replace `Mohitmourya22/SIH26080` with the path you cloned.
+The repository folder name may differ if you use an existing clone. Replace `Mohitmourya22/Mohitmourya22-SIH26080` with the path you cloned.
 
 ### 2. Create a virtual environment
 
@@ -229,7 +229,6 @@ Reported verification includes:
 ## Tech Stack
 
 - Python
-- Streamlit
 - pandas and NumPy
 - scikit-learn
 - XGBoost
@@ -239,4 +238,4 @@ Reported verification includes:
 
 ## Contributing
 
-Issues and pull requests are welcome for improvements such as live NWP integration, station-level validation, additional Maharashtra districts, model calibration, and calibration.
+Issues and pull requests are welcome for improvements such as live NWP integration, station-level validation, additional Maharashtra districts, model calibration, and dashboard enhancements.
