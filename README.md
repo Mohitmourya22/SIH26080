@@ -59,7 +59,7 @@ The clustering pipeline uses standardized weather variables and maps three clust
 |---|---|---|
 | Weather dataset | Open-Meteo archive API | Daily meteorological observations for 10 districts |
 | Regime detection | K-Means (3 clusters) | Classify weather conditions as Break, Active, or Depression |
-| Rainfall correction | XGBoost Regressor | Reduce bias in raw NWP rainfall forecasts |
+| Rainfall correction | XGBRegressor | Reduce bias in raw NWP rainfall forecasts |
 | Heavy-rain risk | Balanced Random Forest | Predict probability of rainfall >= 64.5 mm |
 | Alerting | Probability thresholds | Green: low, Yellow: >=30%, Red: >=60% |
 | Dashboard | Streamlit + Plotly | Interactive forecast controls and Maharashtra map |
@@ -80,10 +80,10 @@ The repository includes `weather_data.csv` with **6,100 daily records** across *
 |---|---:|---:|
 | Mumbai | 19.0760 | 72.8777 |
 | Thane | 19.2183 | 72.9781 |
-| Ratnagiri | 16.9902 | 73.3120 |
+| Ratnagiri | 16.9902 | 73.3123 |
 | Sindhudurg | 16.1264 | 73.6934 |
 | Pune | 18.5204 | 73.8567 |
-| Satara | 17.6805 | 74.0183 |
+| Satara | 17.6805 | 74.0185 |
 | Kolhapur | 16.7050 | 74.2433 |
 | Chhatrapati Sambhajinagar | 19.8762 | 75.3433 |
 | Nanded | 19.1383 | 77.3210 |
@@ -95,6 +95,7 @@ Key dataset fields include temperature, humidity, dew point, pressure, wind, clo
 
 ```text
 Mohitmourya22-SIH26080/
+├── .github/workflows/keep-alive.yml # Scheduled Streamlit health check
 ├── app.py                 # Streamlit dashboard
 ├── fetch.py               # Weather data collection and preprocessing
 ├── train2.py              # Regime clustering and model training
@@ -121,10 +122,10 @@ Mohitmourya22-SIH26080/
 
 ```bash
 git clone https://github.com/Mohitmourya22/Mohitmourya22-SIH26080.git
-cd Mohitmourya22/Mohitmourya22-SIH26080
+cd Mohitmourya22-SIH26080
 ```
 
-The repository folder name may differ if you use an existing clone. Replace `Mohitmourya22/Mohitmourya22-SIH26080` with the path you cloned.
+The repository folder name may differ if you use an existing clone. Replace `Mohitmourya22/SIH26080` with the path you cloned.
 
 ### 2. Create a virtual environment
 
@@ -174,6 +175,29 @@ streamlit run app.py
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`.
 
+## Keep the Streamlit App Awake
+
+Streamlit exposes a built-in health endpoint at `/_stcore/health`; no custom route or background thread is needed. Replace the example with your deployed app's base URL (do not include a path):
+
+```bash
+APP_URL="https://your-app-name.streamlit.app"
+curl --fail --silent --show-error --output /dev/null \
+  --write-out 'HTTP %{http_code}\n' \
+  "${APP_URL%/}/_stcore/health"
+```
+
+A healthy response prints `HTTP 200`. The same URL can be used as the target in an uptime monitor.
+
+The workflow at `.github/workflows/keep-alive.yml` requests that endpoint on a `*/14 * * * *` schedule and also supports manual runs. To configure it:
+
+1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name the secret `STREAMLIT_APP_URL` and set its value to the app's base URL, for example `https://your-app-name.streamlit.app`.
+3. After the workflow is on the default branch, open **Actions → Streamlit keep-alive**. Select **Run workflow** to test it; scheduled and manual run results appear there. A successful check reports HTTP 200.
+
+GitHub's scheduled workflows are best-effort and may be delayed during high load. `*/14` runs at minute 0, 14, 28, 42, and 56 of each hour, so the gap across the hour boundary is 4 minutes; it is not a guaranteed wall-clock 14-minute timer.
+
+**Alternative:** create a free HTTP(s) monitor in a service such as UptimeRobot and monitor `https://your-app-name.streamlit.app/_stcore/health`. Free-plan intervals and limits can change, so check the provider's current offering. Review your hosting platform's terms before using periodic requests to prevent sleeping; some platforms prohibit keep-alive traffic or still sleep regardless. A ping may trigger a cold start, and neither GitHub Actions nor an uptime monitor guarantees the app stays warm or avoids startup delay.
+
 ## Inspect Saved Models
 
 After generating the models, run:
@@ -215,4 +239,4 @@ Reported verification includes:
 
 ## Contributing
 
-Issues and pull requests are welcome for improvements such as live NWP integration, station-level validation, additional Maharashtra districts, model calibration, and dashboard enhancements.
+Issues and pull requests are welcome for improvements such as live NWP integration, station-level validation, additional Maharashtra districts, model calibration, and calibration.
