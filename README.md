@@ -67,7 +67,7 @@ The clustering pipeline uses standardized weather variables and maps three clust
 ## Heavy-Rain Alerts
 
 - **Green:** no immediate severe rainfall threat
-- **Yellow:** moderate chance of intense localized showers
+- **Yellow:** moderate chance of intense localized rainfall
 - **Red:** extreme heavy-rainfall probability likely with flood or waterlogging risk
 
 > Alerts are prototype decision-support outputs and must not replace official IMD or MoES forecasts and advisories.
