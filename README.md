@@ -193,6 +193,8 @@ The workflow at `.github/workflows/keep-alive.yml` requests that endpoint on a `
 2. Name the secret `STREAMLIT_APP_URL` and set its value to the app's base URL, for example `https://your-app-name.streamlit.app`.
 3. After the workflow is on the default branch, open **Actions → Streamlit keep-alive**. Select **Run workflow** to test it; scheduled and manual run results appear there. A successful check reports HTTP 200.
 
+For manual runs, you can instead enter the app URL in the **app_url** workflow input. That input overrides `STREAMLIT_APP_URL` when both are supplied. The workflow also accepts `STREAMLIT_APP_URL` as a repository variable, but a secret is recommended for environment-specific configuration. If no URL is configured, the workflow completes with setup guidance instead of failing.
+
 GitHub's scheduled workflows are best-effort and may be delayed during high load. `*/14` runs at minute 0, 14, 28, 42, and 56 of each hour, so the gap across the hour boundary is 4 minutes; it is not a guaranteed wall-clock 14-minute timer.
 
 **Alternative:** create a free HTTP(s) monitor in a service such as UptimeRobot and monitor `https://your-app-name.streamlit.app/_stcore/health`. Free-plan intervals and limits can change, so check the provider's current offering. Review your hosting platform's terms before using periodic requests to prevent sleeping; some platforms prohibit keep-alive traffic or still sleep regardless. A ping may trigger a cold start, and neither GitHub Actions nor an uptime monitor guarantees the app stays warm or avoids startup delay.

@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "*/14 * * * *"
   workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Streamlit app base URL (optional; overrides the secret and variable)"
+        required: false
+        type: string
 
 permissions: {}
 
@@ -15,16 +20,26 @@ jobs:
     steps:
       - name: Check Streamlit health endpoint
         env:
+          APP_URL_INPUT: ${{ inputs.app_url }}
+          APP_URL_VARIABLE: ${{ vars.STREAMLIT_APP_URL }}
           STREAMLIT_APP_URL: ${{ secrets.STREAMLIT_APP_URL }}
         run: |
           set -euo pipefail
 
-          if [[ -z "$STREAMLIT_APP_URL" ]]; then
-            echo "Set the STREAMLIT_APP_URL repository secret to your app's base URL." >&2
+          app_url="${APP_URL_INPUT:-${APP_URL_VARIABLE:-${STREAMLIT_APP_URL:-}}}"
+
+          if [[ -z "$app_url" ]]; then
+            echo "Streamlit keep-alive is not configured yet." >&2
+            echo "Set the STREAMLIT_APP_URL repository secret or variable, or enter app_url for a manual run." >&2
+            exit 0
+          fi
+
+          if [[ "$app_url" != https://* && "$app_url" != http://* ]]; then
+            echo "APP_URL must include http:// or https://; received: $app_url" >&2
             exit 1
           fi
 
-          health_url="${STREAMLIT_APP_URL%/}/_stcore/health"
+          health_url="${app_url%/}/_stcore/health"
           status_code="$(curl \
             --silent \
             --show-error \
